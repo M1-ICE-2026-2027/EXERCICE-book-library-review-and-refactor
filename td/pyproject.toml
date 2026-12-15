@@ -24,7 +24,7 @@ packages = ["src/bookai"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 100
+line-length = 79
 src = ["src", "tests"]
 extend-exclude = ["*.md"]
 

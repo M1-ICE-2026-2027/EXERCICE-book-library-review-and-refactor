@@ -86,7 +86,9 @@ class Library:
         else:
             if book.status() == "borrowed":
                 if book.isbn() in self._due:
-                    return "emprunté jusqu'au " + self._due[book.isbn()].strftime("%d/%m/%Y")
+                    return "emprunté jusqu'au " + self._due[
+                        book.isbn()
+                    ].strftime("%d/%m/%Y")
                 else:
                     return "emprunté"
             else:
@@ -147,12 +149,20 @@ class Library:
             first = mbr.borrowed_books()[0].ttl()
         else:
             first = "aucun"
-        return mbr.nm() + " : " + str(len(mbr.borrowed_books())) + " livre(s), premier : " + first
+        return (
+            mbr.nm()
+            + " : "
+            + str(len(mbr.borrowed_books()))
+            + " livre(s), premier : "
+            + first
+        )
 
     def _check_isbn_service(self) -> None:
         time.sleep(random.random() * 0.02)
 
-    async def chk_out(self, mbr_id: str, isbn: str, days: int = 21) -> dt.datetime:
+    async def chk_out(
+        self, mbr_id: str, isbn: str, days: int = 21
+    ) -> dt.datetime:
         mbr = self.find_member(mbr_id)
         if mbr is None:
             raise Exception("Membre inconnu")
@@ -185,17 +195,27 @@ class Library:
             if mbr is not None:
                 if mbr.mbr_id() == mbr_id:
                     if self._due[isbn] > dt.datetime.now():
-                        self._due[isbn] = self._due[isbn] + dt.timedelta(days=21)
-                        self._hist.append(("renew", isbn, mbr_id, dt.datetime.now()))
-                        asyncio.create_task(self._persist_loan(isbn, mbr_id, self._due[isbn]))
+                        self._due[isbn] = self._due[isbn] + dt.timedelta(
+                            days=21
+                        )
+                        self._hist.append(
+                            ("renew", isbn, mbr_id, dt.datetime.now())
+                        )
+                        asyncio.create_task(
+                            self._persist_loan(isbn, mbr_id, self._due[isbn])
+                        )
 
     def due_date(self, isbn: str) -> dt.datetime | None:
         return self._due.get(isbn)
 
     def ovrd(self) -> list[str]:
-        return [isbn for isbn, due in self._due.items() if due < dt.datetime.now()]
+        return [
+            isbn for isbn, due in self._due.items() if due < dt.datetime.now()
+        ]
 
-    async def _persist_loan(self, isbn: str, mbr_id: str, due: dt.datetime) -> None:
+    async def _persist_loan(
+        self, isbn: str, mbr_id: str, due: dt.datetime
+    ) -> None:
         self._db.execute(
             "INSERT OR REPLACE INTO loans (isbn, mbr_id, due) VALUES (?, ?, ?)",
             (isbn, mbr_id, due.isoformat()),
@@ -226,22 +246,42 @@ class Library:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
         subj = "Retard : " + book.ttl()
-        body = "Bonjour " + mbr.nm() + ", « " + book.ttl() + " » est en retard."
-        self._ntf.append("bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body)
+        body = (
+            "Bonjour " + mbr.nm() + ", « " + book.ttl() + " » est en retard."
+        )
+        self._ntf.append(
+            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+        )
 
     def notify_returned(self, mbr_id: str, isbn: str) -> None:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
         subj = "Retour : " + book.ttl()
-        body = "Bonjour " + mbr.nm() + ", nous avons bien reçu « " + book.ttl() + " »."
-        self._ntf.append("bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body)
+        body = (
+            "Bonjour "
+            + mbr.nm()
+            + ", nous avons bien reçu « "
+            + book.ttl()
+            + " »."
+        )
+        self._ntf.append(
+            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+        )
 
     def notify_due_soon(self, mbr_id: str, isbn: str) -> None:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
         subj = "Bientôt dû : " + book.ttl()
-        body = "Bonjour " + mbr.nm() + ", « " + book.ttl() + " » est à rendre sous 3 jours."
-        self._ntf.append("bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body)
+        body = (
+            "Bonjour "
+            + mbr.nm()
+            + ", « "
+            + book.ttl()
+            + " » est à rendre sous 3 jours."
+        )
+        self._ntf.append(
+            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+        )
 
     def sent_mails(self) -> list[str]:
         return self._ntf
