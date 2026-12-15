@@ -13,7 +13,8 @@ theme: course
 - créer une branche, ouvrir une pull request, lire un diff ;
 - décrire le cycle de vie d'une PR, de l'ouverture au merge ;
 - comprendre la protection de branches et les revues obligatoires ;
-- rédiger une PR claire (titre, description, taille).
+- rédiger une PR claire (titre, description, taille) ;
+- organiser un refactoring en **branches courtes**, une par modification.
 
 ---
 
@@ -39,7 +40,7 @@ C'est lui que vous utiliserez en TD.
 
 - une branche = une idée (fonctionnalité, correction, exercice) ;
 - la branche vit le temps du travail, puis disparaît ;
-- rien n'arrive sur `main` sans passer par une PR + revue.
+- tout arrive sur `main` par une PR, après revue.
 
 Simple, robuste, utilisé par des millions de dépôts.
 
@@ -64,7 +65,7 @@ Une branche est un **pointeur vers un commit**.
 
 ```sh
 git branch               # liste les branches
-git checkout -b feature/panier   # crée + bascule (nouveau : git switch -c)
+git switch -c feature/panier        # crée + bascule (ancien : git checkout -b)
 git push -u origin feature/panier   # publie la branche
 ```
 
@@ -72,8 +73,9 @@ Règles de nommage courantes :
 
 - `feature/…` — nouvelle fonctionnalité
 - `fix/…` — correction de bug
+- `refactor/…` — refactoring, sans changement de comportement
 - `docs/…` — documentation
-- `2026-IUT-BUT3-DUPONT-td1` — vos branches de TD
+- `2026-M1-ICE-DUPONT-td` — la branche de revue du TD `bookai`
 
 > Le nom de la branche dit **quoi**, le commit dit **pourquoi**.
 
@@ -94,7 +96,7 @@ Corps (facultatif) : le pourquoi
   ajoute un garde-fou et un test. »
 ```
 
-- un commit = une idée (pas « wip », pas 20 fichiers sans lien) ;
+- un commit = une idée cohérente (on évite « wip » et les commits qui mélangent des fichiers sans lien) ;
 - on peut **relire l'historique** comme une revue dans le temps.
 
 ---
@@ -123,10 +125,11 @@ compare : feature/panier       (ce que l'on propose)
 
 Le diff affiché = **tout ce que `compare` apporte par rapport à `base`**.
 
-> En TD : base = `main` du dépôt du cours, compare = votre branche préfixée.
+> En TD : base = `main` du dépôt du cours, compare = `2026-M1-ICE-DUPONT-td`
+> (votre branche préfixée, poussée depuis le fork du groupe).
 
-La PR en **brouillon** (*draft*) : pas prête pour la revue,
-on finit d'abord le travail.
+La PR en **brouillon** (*draft*) attend encore du travail :
+on la finit avant de demander une revue.
 
 ---
 
@@ -144,7 +147,7 @@ Quelques réflexes :
 - se demander, pour chaque ajout : *est-ce nécessaire ?* ;
 - les **tests** font partie du diff — on les relit aussi.
 
-> On commente le diff, pas le fichier entier : c'est la revue.
+> La revue porte sur le diff : c'est là que se trouvent les changements à relire.
 
 ---
 
@@ -160,7 +163,7 @@ draft ──► open ──► [ review ] ──► changes requested ──► 
                       closed (sans merge : abandonnée)
 ```
 
-- **changes requested** : des modifications sont demandées — pas un échec, une étape ;
+- **changes requested** : des modifications sont demandées, c'est une étape du cycle ;
 - **approved** : le relecteur valide ;
 - **merged** : le code entre dans `main` ;
 - **closed** : sans merge = abandon (ou doublon).
@@ -210,7 +213,16 @@ La PR affiche les **checks** : exécutions automatiques sur chaque push.
 - un check **rouge** bloque généralement le merge ;
 - l'auteur voit l'échec immédiatement, corrige, re-pousse.
 
-*(En TD, nous ajouterons ces vérifications plus tard — linter + tests.)*
+En TD sur `bookai`, la CI lance `ruff` (lint), `pytest` et le build.
+Les mêmes commandes tournent en local, depuis `td/` :
+
+```sh
+uv run ruff check
+uv run pyright
+uv run pytest
+```
+
+Lancez-les **avant** de pousser : un check rouge se corrige plus vite chez soi.
 
 ---
 
@@ -256,7 +268,7 @@ Trois grandes familles coexistent dans l'industrie :
 | **Git Flow** | deux branches longues + branches de release et de hotfix |
 | **Trunk-Based** | une seule branche, des PR très petites et très fréquentes |
 
-Le GitHub Flow vu plus haut n'est pas le seul choix possible.
+Le GitHub Flow vu plus haut est un choix parmi d'autres.
 Chaque modèle répond à des contraintes différentes.
 
 ---
@@ -295,7 +307,7 @@ Proposé par Vincent Driessen (2010), très répandu en entreprise.
 
 Tout le monde travaille **directement sur `main`** (le *trunk*).
 
-- PR **très petites** : quelques heures de travail, pas des semaines ;
+- PR **très petites** : quelques heures de travail chacune ;
 - intégration **continue** : plusieurs merges par jour ;
 - branches de travail très courtes, souvent moins d'une journée ;
 - les gros chantiers passent par des **feature flags** (code livré mais masqué).
@@ -340,6 +352,100 @@ Tout le monde travaille **directement sur `main`** (le *trunk*).
 - **Git Flow** : à connaître pour l'entreprise, mais trop lourd ici.
 
 > Le bon modèle dépend du contexte : taille de l'équipe, fréquence des releases, maturité de la CI.
+
+---
+
+## 12. Refactorer : une branche par modification
+
+Un **refactoring** change la structure du code, **sans changer son comportement**.
+
+Sur un projet comme `bookai`, il y a beaucoup à améliorer. Tout corriger dans
+une seule branche donne une PR énorme, impossible à relire.
+
+Le principe : **une branche = un refactoring = une PR**.
+
+- chaque branche part d'un état connu, où les tests passent ;
+- elle fait **une** modification (un renommage, une extraction, une suppression) ;
+- elle arrive à un état où les tests passent encore ;
+- elle est relue, puis fusionnée avant la suivante.
+
+---
+
+## 12. Le cycle d'une branche de refactoring
+
+```
+tests verts ──► branche refactor/… ──► une modification ──► tests verts
+                                                                │
+                                              PR courte ◄───────┘
+```
+
+Avant de commencer :
+
+```sh
+uv run pytest        # noter ce qui passe et ce qui échoue déjà
+uv run pyright       # 0 erreur
+```
+
+Après chaque modification, les mêmes commandes. Le résultat reste au niveau de départ, ou s'améliore.
+
+> Un test qui passait et qui échoue maintenant signale un comportement changé.
+> Un test qui passe du vert au rouge signale un changement de comportement : la modification sort alors du refactoring.
+
+---
+
+## 12. Nommer et ordonner les branches
+
+Le préfixe du groupe reste en tête, le sujet décrit la modification :
+
+```
+2026-M1-ICE-DUPONT-td                  ← branche de revue (PR vers main)
+2026-M1-ICE-DUPONT-refactor-<sujet>    ← un refactoring
+2026-M1-ICE-DUPONT-refactor-<autre>    ← le suivant
+```
+
+- chaque branche de refactoring part de `2026-M1-ICE-DUPONT-td` ;
+- sa PR vise `2026-M1-ICE-DUPONT-td` : le diff ne montre que **ce** refactoring ;
+- après le merge, la branche est supprimée et la suivante repart de `-td` à jour.
+
+```sh
+git switch 2026-M1-ICE-DUPONT-td
+git pull
+git switch -c 2026-M1-ICE-DUPONT-refactor-<sujet>
+```
+
+---
+
+## 12. Refactoring et fonctionnalité : deux PR distinctes
+
+Une PR de refactoring **change la structure** du code, et rien d'autre.
+
+| Dans la même PR | Effet sur la revue |
+|-----------------|--------------------|
+| renommage + correction d'un bug | le relecteur ne sait plus quel changement est neutre |
+| extraction d'une classe + nouvelle règle métier | impossible de vérifier « même comportement » |
+| un seul type de modification | le diff se lit vite, les tests suffisent à valider |
+
+Si vous trouvez un bug en chemin : notez-le, **ouvrez une autre branche**.
+
+Messages de commit : un commit par modification, qui dit **quoi** a changé.
+
+---
+
+## 12. Branches de refactoring et conflits
+
+Deux branches qui touchent les mêmes lignes entrent en conflit au second merge.
+
+- fusionner **tôt** : une branche qui vit une heure conflicte rarement ;
+- éviter deux branches ouvertes sur le même fichier en même temps ;
+- après un merge, mettre à jour les branches encore ouvertes :
+
+```sh
+git fetch origin
+git rebase origin/2026-M1-ICE-DUPONT-td
+```
+
+> Les petites branches de ce chapitre appliquent l'idée du Trunk-Based :
+> intégrer souvent, en petits morceaux.
 
 ---
 
@@ -399,8 +505,8 @@ Une équipe formalise ses habitudes dans le dépôt :
 - **assignee** : qui porte la PR ;
 - **reviewers** : qui doit relire.
 
-> La revue de code n'est pas qu'un outil :
-> c'est un ensemble de **conventions** que l'équipe se donne.
+> La revue de code repose sur des outils et sur un ensemble de
+> **conventions** que l'équipe se donne.
 
 ---
 
@@ -415,7 +521,8 @@ main ──► branche ──► commits ──► push ──► PR (titre + de
 
 - `main` protégée, toujours déployable ;
 - tout passe par une PR revue ;
-- petite PR, description claire, réponse aux commentaires.
+- petite PR, description claire, réponse aux commentaires ;
+- refactoring : une branche et une PR par modification, tests verts avant et après.
 
 C'est **exactement** ce que vous ferez en TD.
 
@@ -433,6 +540,10 @@ C'est **exactement** ce que vous ferez en TD.
 8. Dans le diff d'une PR, que regardez-vous en premier ? Pourquoi ?
 9. Git Flow ou Trunk-Based : quel modèle pour une équipe de 3 étudiants sur un projet de cours ? Justifiez.
 10. Citez un avantage et un inconvénient de Git Flow, puis de Trunk-Based.
+11. Qu'est-ce qu'un refactoring ? Quelle vérification le distingue d'une modification de fonctionnalité ?
+12. Pourquoi une branche de refactoring ne doit-elle contenir qu'une seule modification ?
+13. Sur `bookai`, de quelle branche part une branche de refactoring, et vers quelle branche sa PR pointe-t-elle ?
+14. Vous découvrez un bug en plein refactoring. Que faites-vous ?
 
 ---
 
@@ -440,4 +551,4 @@ C'est **exactement** ce que vous ferez en TD.
 
 - **Module 3** — que chercher dans une revue : la checklist, dans l'ordre de priorité
 - **Module 4** — communiquer une revue : ton, feedback constructif, anti-patterns
-- **TD** — mise en pratique immédiate du workflow (branche préfixée + PR vers `main`)
+- **TD** — mise en pratique immédiate du workflow (branche préfixée + PR vers `main`, puis branches de refactoring)
