@@ -1,6 +1,6 @@
 from typing import Literal
 
-Status = Literal["available", "borrowed", "lost"]
+Status = Literal['available', 'borrowed', 'lost']
 
 
 class Book:
@@ -9,7 +9,7 @@ class Book:
         self._auth = auth
         self._isbn = isbn
         self._yr = yr
-        self._status: Status = "available"
+        self._status: Status = 'available'
 
     def ttl(self) -> str:
         return self._ttl
@@ -30,10 +30,10 @@ class Book:
         self._status = status
 
     def is_available(self) -> bool:
-        return self._status == "available"
+        return self._status == 'available'
 
     def borrow(self) -> None:
-        self._status = "borrowed"
+        self._status = 'borrowed'
 
     def return_book(self) -> None:
-        self._status = "available"
+        self._status = 'available'

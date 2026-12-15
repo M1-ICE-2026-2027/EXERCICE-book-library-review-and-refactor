@@ -36,25 +36,25 @@ class LateFee:
 
 
 class Library:
-    def __init__(self, db_path: str = ":memory:") -> None:
+    def __init__(self, db_path: str = ':memory:') -> None:
         self._bks: list[Book] = []
         self._mbrs: list[LibraryMember] = []
         self._due: dict[str, dt.datetime] = {}
         self._hist: list[tuple[str, str, str, dt.datetime]] = []
         self._ntf: list[str] = []
-        self._fee = LateFee(0.5, "EUR")
+        self._fee = LateFee(0.5, 'EUR')
         self._tmp_late: int | None = None
         self._tmp_days: int | None = None
         self._db = sqlite3.connect(db_path)
         self._db.execute(
-            "CREATE TABLE IF NOT EXISTS loans (isbn TEXT PRIMARY KEY, mbr_id TEXT, due TEXT)"
+            'CREATE TABLE IF NOT EXISTS loans (isbn TEXT PRIMARY KEY, mbr_id TEXT, due TEXT)'
         )
         self._db.commit()
 
     def add_book(self, book: Book, replace: bool = False) -> None:
         for b in self._bks:
             if b.isbn() == book.isbn():
-                raise Exception("ISBN déjà présent au catalogue")
+                raise Exception('ISBN déjà présent au catalogue')
         self._bks.append(book)
 
     def books(self) -> list[Book]:
@@ -78,33 +78,33 @@ class Library:
         for b in self._bks:
             if b.isbn() == isbn:
                 return b
-        raise Exception("Livre introuvable")
+        raise Exception('Livre introuvable')
 
     def status_label(self, book: Book) -> str:
-        if book.status() == "available":
-            return "disponible"
+        if book.status() == 'available':
+            return 'disponible'
         else:
-            if book.status() == "borrowed":
+            if book.status() == 'borrowed':
                 if book.isbn() in self._due:
                     return "emprunté jusqu'au " + self._due[
                         book.isbn()
-                    ].strftime("%d/%m/%Y")
+                    ].strftime('%d/%m/%Y')
                 else:
-                    return "emprunté"
+                    return 'emprunté'
             else:
-                if book.status() == "lost":
-                    return "perdu"
+                if book.status() == 'lost':
+                    return 'perdu'
                 else:
-                    return "inconnu"
+                    return 'inconnu'
 
     def mark_lost(self, isbn: str) -> None:
         book = self._find_book(isbn)
-        status = "lost"
+        status = 'lost'
         book.set_status(cast(Status, status))
 
     def mark_found(self, isbn: str) -> None:
         book = self._find_book(isbn)
-        book.set_status("available")
+        book.set_status('available')
 
     def add_member(self, member: LibraryMember) -> None:
         self._mbrs.append(member)
@@ -119,41 +119,41 @@ class Library:
         return None
 
     def register(self, mbr_id: str, nm: str, eml: str) -> LibraryMember:
-        if "@" in eml:
-            if nm != "":
+        if '@' in eml:
+            if nm != '':
                 dup = None
                 for m in self._mbrs:
                     if m.nm() == nm:
                         dup = m
                 if dup is None:
-                    if mbr_id == "":
-                        mbr_id = "M" + str(len(self._bks))
+                    if mbr_id == '':
+                        mbr_id = 'M' + str(len(self._bks))
                     member = LibraryMember(mbr_id, nm, eml)
                     self._mbrs.append(member)
                     return member
                 else:
-                    raise Exception("Membre invalide")
+                    raise Exception('Membre invalide')
             else:
-                nm = eml.split("@")[0]
+                nm = eml.split('@')[0]
                 member = LibraryMember(mbr_id, nm, eml)
                 self._mbrs.append(member)
                 return member
         else:
-            raise Exception("Membre invalide")
+            raise Exception('Membre invalide')
 
     def summary(self, mbr_id: str) -> str:
         mbr = self.find_member(mbr_id)
         if mbr is None:
-            raise Exception("Membre inconnu")
+            raise Exception('Membre inconnu')
         if len(mbr.borrowed_books()) > 0:
             first = mbr.borrowed_books()[0].ttl()
         else:
-            first = "aucun"
+            first = 'aucun'
         return (
             mbr.nm()
-            + " : "
+            + ' : '
             + str(len(mbr.borrowed_books()))
-            + " livre(s), premier : "
+            + ' livre(s), premier : '
             + first
         )
 
@@ -165,28 +165,28 @@ class Library:
     ) -> dt.datetime:
         mbr = self.find_member(mbr_id)
         if mbr is None:
-            raise Exception("Membre inconnu")
+            raise Exception('Membre inconnu')
         book = self._find_book(isbn)
         if not book.is_available():
-            raise Exception("Livre indisponible")
+            raise Exception('Livre indisponible')
         if len(mbr.borrowed_books()) >= 5:
-            raise Exception("Limite de 5 livres atteinte")
+            raise Exception('Limite de 5 livres atteinte')
         self._check_isbn_service()
         due = dt.datetime.now() + dt.timedelta(days=days)
         mbr.borrow_book(book)
         self._due[isbn] = due
-        self._hist.append(("checkout", isbn, mbr_id, dt.datetime.now()))
+        self._hist.append(('checkout', isbn, mbr_id, dt.datetime.now()))
         await self._persist_loan(isbn, mbr_id, due)
         return due
 
     async def rtn(self, mbr_id: str, isbn: str) -> None:
         mbr = self.find_member(mbr_id)
         if mbr is None:
-            raise Exception("Membre inconnu")
+            raise Exception('Membre inconnu')
         book = self._find_book(isbn)
         mbr.return_book(book)
         del self._due[isbn]
-        self._hist.append(("return", isbn, mbr_id, dt.datetime.now()))
+        self._hist.append(('return', isbn, mbr_id, dt.datetime.now()))
         await self._persist_return(isbn)
 
     async def renew(self, mbr_id: str, isbn: str) -> None:
@@ -199,7 +199,7 @@ class Library:
                             days=21
                         )
                         self._hist.append(
-                            ("renew", isbn, mbr_id, dt.datetime.now())
+                            ('renew', isbn, mbr_id, dt.datetime.now())
                         )
                         asyncio.create_task(
                             self._persist_loan(isbn, mbr_id, self._due[isbn])
@@ -217,13 +217,13 @@ class Library:
         self, isbn: str, mbr_id: str, due: dt.datetime
     ) -> None:
         self._db.execute(
-            "INSERT OR REPLACE INTO loans (isbn, mbr_id, due) VALUES (?, ?, ?)",
+            'INSERT OR REPLACE INTO loans (isbn, mbr_id, due) VALUES (?, ?, ?)',
             (isbn, mbr_id, due.isoformat()),
         )
         self._db.commit()
 
     async def _persist_return(self, isbn: str) -> None:
-        self._db.execute("DELETE FROM loans WHERE isbn = ?", (isbn,))
+        self._db.execute('DELETE FROM loans WHERE isbn = ?', (isbn,))
         self._db.commit()
 
     def close(self) -> None:
@@ -232,7 +232,7 @@ class Library:
     def calc_fine(self, mbr_id: str) -> float:
         mbr = self.find_member(mbr_id)
         if mbr is None:
-            raise Exception("Membre inconnu")
+            raise Exception('Membre inconnu')
         total = 0.0
         for book in mbr.borrowed_books():
             due = self._due.get(book.isbn())
@@ -245,42 +245,42 @@ class Library:
     def notify_late(self, mbr_id: str, isbn: str) -> None:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
-        subj = "Retard : " + book.ttl()
+        subj = 'Retard : ' + book.ttl()
         body = (
-            "Bonjour " + mbr.nm() + ", « " + book.ttl() + " » est en retard."
+            'Bonjour ' + mbr.nm() + ', « ' + book.ttl() + ' » est en retard.'
         )
         self._ntf.append(
-            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+            'bibliotheque@example.org|' + mbr.eml() + '|' + subj + '|' + body
         )
 
     def notify_returned(self, mbr_id: str, isbn: str) -> None:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
-        subj = "Retour : " + book.ttl()
+        subj = 'Retour : ' + book.ttl()
         body = (
-            "Bonjour "
+            'Bonjour '
             + mbr.nm()
-            + ", nous avons bien reçu « "
+            + ', nous avons bien reçu « '
             + book.ttl()
-            + " »."
+            + ' ».'
         )
         self._ntf.append(
-            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+            'bibliotheque@example.org|' + mbr.eml() + '|' + subj + '|' + body
         )
 
     def notify_due_soon(self, mbr_id: str, isbn: str) -> None:
         mbr = cast(LibraryMember, self.find_member(mbr_id))
         book = self._find_book(isbn)
-        subj = "Bientôt dû : " + book.ttl()
+        subj = 'Bientôt dû : ' + book.ttl()
         body = (
-            "Bonjour "
+            'Bonjour '
             + mbr.nm()
-            + ", « "
+            + ', « '
             + book.ttl()
-            + " » est à rendre sous 3 jours."
+            + ' » est à rendre sous 3 jours.'
         )
         self._ntf.append(
-            "bibliotheque@example.org|" + mbr.eml() + "|" + subj + "|" + body
+            'bibliotheque@example.org|' + mbr.eml() + '|' + subj + '|' + body
         )
 
     def sent_mails(self) -> list[str]:

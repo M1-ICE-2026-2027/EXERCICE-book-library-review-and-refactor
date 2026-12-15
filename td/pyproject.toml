@@ -36,3 +36,6 @@ include = ["src", "tests"]
 typeCheckingMode = "strict"
 reportUnusedVariable = "none"
 pythonVersion = "3.12"
+
+[tool.ruff.format]
+quote-style = "single"
