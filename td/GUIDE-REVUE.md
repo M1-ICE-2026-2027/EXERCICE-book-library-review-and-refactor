@@ -104,7 +104,7 @@ dans son étape, qui part de la branche courante.
 
 ## Niveau 1 : nommage, syntaxe, portée locale
 
-### Abréviations cryptiques
+### Étape 01 : Abréviations cryptiques
 
 Des noms raccourcis au point qu'il faut les deviner. Signe qui ne trompe pas :
 l'incohérence (`customer` ici, `cst` là).
@@ -116,7 +116,7 @@ def calc_ttl(o: Order, d: float) -> float:
 
 **Détecter :** lisez à voix haute. Si vous butez sur un nom, il est mauvais.
 
-### Variable inutilisée
+### Étape 02 : Variable inutilisée
 
 Une variable déclarée et jamais lue laisse croire qu'elle sert.
 
@@ -129,7 +129,7 @@ def names_starting_with(self, prefix: str) -> list[str]:
 **Détecter :** `ruff check`, et comparer deux méthodes qui font presque la
 même chose.
 
-### Commentaire qui décrit le passé
+### Étape 03 : Commentaire qui décrit le passé
 
 Un commentaire qui affirme qu'un problème est réglé alors que le code montre le
 contraire.
@@ -142,7 +142,7 @@ def add_to_cart(self, sku: str) -> None:
 
 **Détecter :** vérifiez chaque affirmation d'un commentaire contre le code.
 
-### Nombres magiques
+### Étape 04 : Nombres magiques
 
 Des valeurs littérales dont la raison n'est écrite nulle part.
 
@@ -154,7 +154,7 @@ if order.total >= 49.9 and customer.age > 17:
 **Détecter :** posez-vous la question « pourquoi cette valeur, et qui peut
 la changer ? ».
 
-### Paramètre inutilisé
+### Étape 05 : Paramètre inutilisé
 
 Un paramètre qui fait partie du contrat public mais que le corps ignore. Son
 nom promet un comportement que la méthode n'offre pas.
@@ -166,7 +166,7 @@ def add_item(self, sku: str, merge: bool = False) -> None:
 
 **Détecter :** pour chaque paramètre, cherchez où le corps le lit.
 
-### Valeur optionnelle forcée
+### Étape 06 : Valeur optionnelle forcée
 
 On force un résultat qui peut être absent pour faire taire le vérificateur de
 types. Le plantage arrive plus tard, à l'exécution.
@@ -178,7 +178,7 @@ email = cast(Customer, self.find_customer(cid)).email()
 **Détecter :** cherchez `cast`, `assert x`, `# type: ignore`. Regardez si une
 méthode voisine gère le même cas honnêtement.
 
-### Type élargi puis `cast`
+### Étape 07 : Type élargi puis `cast`
 
 Une variable perd son type précis, puis un `cast` fait taire l'erreur qui en
 résulte.
@@ -194,7 +194,7 @@ order.set_state(cast(State, state))     # une faute de frappe passerait
 
 ## Niveau 2 : restructuration d'une méthode
 
-### Pyramide de `if/else`
+### Étape 08 : Pyramide de `if/else`
 
 Un empilement de blocs `else` imbriqués là où des sorties anticipées
 suffiraient.
@@ -212,7 +212,7 @@ def label(self) -> str:
 
 **Détecter :** comparez le nombre d'issues au nombre de niveaux d'indentation.
 
-### Code en flèche avec gardes redondantes
+### Étape 09 : Code en flèche avec gardes redondantes
 
 Des conditions imbriquées dont certaines sont toujours vraies, ce qui éparpille
 la vraie règle métier.
@@ -229,7 +229,7 @@ def apply_coupon(self, code: str) -> None:
 
 **Détecter :** demandez-vous pour chaque `if` : peut-il être faux ?
 
-### Getters et setters qui n'encapsulent rien
+### Étape 10 : Getters et setters qui n'encapsulent rien
 
 Des accesseurs sur des attributs publics, sans validation ni calcul. Pire si
 le reste du code contourne les accesseurs.
@@ -247,7 +247,7 @@ class Tax:
 **Détecter :** cherchez qui appelle l'accesseur et qui écrit l'attribut
 directement.
 
-### Test instable
+### Étape 11 : Test instable
 
 Un test qui réussit ou échoue d'un lancement à l'autre : horloge, aléatoire,
 réseau, durée.
@@ -261,7 +261,7 @@ def test_delivery_in_two_days() -> None:
 **Détecter :** lancez la suite plusieurs fois. La cause se trouve parfois
 hors du fichier de test.
 
-### Variable locale promue en attribut
+### Étape 12 : Variable locale promue en attribut
 
 Une valeur temporaire stockée dans l'objet. Elle ressemble à un état, survit
 entre deux appels et doit être typée `| None`.
@@ -275,7 +275,7 @@ def total(self) -> float:
 
 **Détecter :** un attribut écrit puis lu dans une seule méthode.
 
-### `Exception` générique pour des règles métier
+### Étape 13 : `Exception` générique pour des règles métier
 
 L'appelant ne peut pas distinguer « stock insuffisant » d'un vrai plantage
 sans comparer des messages.
@@ -291,7 +291,7 @@ if qty > self._stock:
 
 ## Niveau 3 : duplication et branchements emmêlés
 
-### Code dupliqué
+### Étape 14 : Code dupliqué
 
 Plusieurs méthodes presque identiques, qui ne varient que par un détail.
 
@@ -305,7 +305,7 @@ def mail_cancelled(self, o: Order) -> None:
 
 **Détecter :** collez deux méthodes côte à côte et comparez.
 
-### Tâche asynchrone lancée et oubliée
+### Étape 15 : Tâche asynchrone lancée et oubliée
 
 Un travail asynchrone démarre sans que personne ne l'attende. S'il échoue,
 personne ne le sait ; s'il est lent, la méthode retourne trop tôt.
@@ -317,7 +317,7 @@ async def save_order(self, o: Order) -> None:
 
 **Détecter :** comparez avec les méthodes voisines qui font `await`.
 
-### Méthode qui cumule les défauts
+### Étape 16 : Méthode qui cumule les défauts
 
 Imbrication profonde, validation « maison » au lieu d'une vraie vérification,
 boucle qui garde silencieusement le dernier élément trouvé, plusieurs chemins
@@ -342,7 +342,7 @@ def set_logo(self, shop: str, url: str) -> None:
 **Détecter :** appelez la méthode avec des entrées inhabituelles (vide,
 majuscules, doublons) et observez.
 
-### Replis incohérents
+### Étape 17 : Replis incohérents
 
 Plusieurs cas dégradés qui n'obéissent à aucune politique : l'un lève, l'autre
 se tait, un troisième puise dans un objet sans rapport.
@@ -359,7 +359,7 @@ if price < 0:
 **Détecter :** pour chaque cas limite, notez ce que la méthode fait et
 comparez les décisions entre elles.
 
-### Formule d'un collaborateur réécrite
+### Étape 18 : Formule d'un collaborateur réécrite
 
 Une classe recalcule en ligne ce qu'une autre classe sait déjà calculer.
 
@@ -379,7 +379,7 @@ class Order:
 
 ## Niveau 4 : design et flux de données
 
-### « Tell, don't ask »
+### Étape 19 : « Tell, don't ask »
 
 Interroger un objet puis décider à sa place, avec des chaînes d'appels qui
 traversent plusieurs objets.
@@ -392,7 +392,7 @@ if len(customer.orders()) > 0:
 **Détecter :** cherchez les longues chaînes `a.b().c().d()` et les décisions
 prises sur les données d'un autre.
 
-### `dict` en mémoire à la place d'une vraie source de données
+### Étape 20 : `dict` en mémoire à la place d'une vraie source de données
 
 Un dictionnaire lu partout, rempli on ne sait où, sans code de chargement.
 Chaque lecture n'est juste que si quelqu'un d'autre l'a bien alimenté.
@@ -404,7 +404,7 @@ self._stock: dict[str, int] = {}
 
 **Détecter :** pour chaque `dict` ou liste, trouvez qui l'écrit et qui le lit.
 
-### Obsession des primitives
+### Étape 21 : Obsession des primitives
 
 Un concept métier (un statut) représenté par une simple chaîne ou un `Literal`.
 Cela bloque les fautes de frappe mais ne dit rien sur la séquence valide des
@@ -421,7 +421,7 @@ order.set_state("paid")          # personne ne l'interdit
 
 ## Niveau 5 : architecture
 
-### Mémoire et base qui divergent
+### Étape 22 : Mémoire et base qui divergent
 
 On modifie l'objet en mémoire, puis on persiste. Si la persistance échoue,
 l'objet affirme quelque chose que la base ignore. Pas de retour arrière.
@@ -434,7 +434,7 @@ self._db.execute("UPDATE stock SET qty = ?", (self._stock,))   # peut lever
 **Détecter :** suivez une méthode qui modifie l'état et regardez l'ordre des
 opérations.
 
-### Liste qui grandit indéfiniment
+### Étape 23 : Liste qui grandit indéfiniment
 
 Une collection alimentée sans jamais être purgée. Fuite mémoire sur un objet
 durable, et perte totale au redémarrage.
@@ -446,7 +446,7 @@ self._log.append(("order", ref, datetime.now()))
 **Détecter :** pour chaque `append`, cherchez le `clear`, le `pop` ou la
 limite.
 
-### Une classe qui s'occupe du travail d'une autre
+### Étape 24 : Une classe qui s'occupe du travail d'une autre
 
 Une classe connaît les sujets d'e-mails, les gabarits de messages, des adresses
 écrites en dur : tout sauf son propre métier.
@@ -462,7 +462,7 @@ class Order:
 **Détecter :** une méthode qui utilise plus les données d'une autre classe que
 les siennes.
 
-### Classe fourre-tout
+### Étape 25 : Classe fourre-tout
 
 Une classe qui gère le catalogue, les paiements, les e-mails, la persistance et
 les rapports. Elle change pour mille raisons et ne se teste qu'en bloc.
