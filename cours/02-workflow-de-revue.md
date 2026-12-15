@@ -40,7 +40,7 @@ C'est lui que vous utiliserez en TD.
 
 - une branche = une idée (fonctionnalité, correction, exercice) ;
 - la branche vit le temps du travail, puis disparaît ;
-- rien n'arrive sur `main` sans passer par une PR + revue.
+- tout arrive sur `main` par une PR, après revue.
 
 Simple, robuste, utilisé par des millions de dépôts.
 
@@ -96,7 +96,7 @@ Corps (facultatif) : le pourquoi
   ajoute un garde-fou et un test. »
 ```
 
-- un commit = une idée (pas « wip », pas 20 fichiers sans lien) ;
+- un commit = une idée cohérente (on évite « wip » et les commits qui mélangent des fichiers sans lien) ;
 - on peut **relire l'historique** comme une revue dans le temps.
 
 ---
@@ -128,8 +128,8 @@ Le diff affiché = **tout ce que `compare` apporte par rapport à `base`**.
 > En TD : base = `main` du dépôt du cours, compare = `2026-M1-ICE-DUPONT-td`
 > (votre branche préfixée, poussée depuis le fork du groupe).
 
-La PR en **brouillon** (*draft*) : pas prête pour la revue,
-on finit d'abord le travail.
+La PR en **brouillon** (*draft*) attend encore du travail :
+on la finit avant de demander une revue.
 
 ---
 
@@ -147,7 +147,7 @@ Quelques réflexes :
 - se demander, pour chaque ajout : *est-ce nécessaire ?* ;
 - les **tests** font partie du diff — on les relit aussi.
 
-> On commente le diff, pas le fichier entier : c'est la revue.
+> La revue porte sur le diff : c'est là que se trouvent les changements à relire.
 
 ---
 
@@ -163,7 +163,7 @@ draft ──► open ──► [ review ] ──► changes requested ──► 
                       closed (sans merge : abandonnée)
 ```
 
-- **changes requested** : des modifications sont demandées — pas un échec, une étape ;
+- **changes requested** : des modifications sont demandées, c'est une étape du cycle ;
 - **approved** : le relecteur valide ;
 - **merged** : le code entre dans `main` ;
 - **closed** : sans merge = abandon (ou doublon).
@@ -268,7 +268,7 @@ Trois grandes familles coexistent dans l'industrie :
 | **Git Flow** | deux branches longues + branches de release et de hotfix |
 | **Trunk-Based** | une seule branche, des PR très petites et très fréquentes |
 
-Le GitHub Flow vu plus haut n'est pas le seul choix possible.
+Le GitHub Flow vu plus haut est un choix parmi d'autres.
 Chaque modèle répond à des contraintes différentes.
 
 ---
@@ -307,7 +307,7 @@ Proposé par Vincent Driessen (2010), très répandu en entreprise.
 
 Tout le monde travaille **directement sur `main`** (le *trunk*).
 
-- PR **très petites** : quelques heures de travail, pas des semaines ;
+- PR **très petites** : quelques heures de travail chacune ;
 - intégration **continue** : plusieurs merges par jour ;
 - branches de travail très courtes, souvent moins d'une journée ;
 - les gros chantiers passent par des **feature flags** (code livré mais masqué).
@@ -386,10 +386,10 @@ uv run pytest        # noter ce qui passe et ce qui échoue déjà
 uv run pyright       # 0 erreur
 ```
 
-Après chaque modification, les mêmes commandes. Le résultat ne doit **pas empirer**.
+Après chaque modification, les mêmes commandes. Le résultat reste au niveau de départ, ou s'améliore.
 
 > Un test qui passait et qui échoue maintenant signale un comportement changé.
-> La modification n'est alors plus un refactoring.
+> Un test qui passe du vert au rouge signale un changement de comportement : la modification sort alors du refactoring.
 
 ---
 
@@ -415,9 +415,9 @@ git switch -c 2026-M1-ICE-DUPONT-refactor-<sujet>
 
 ---
 
-## 12. Refactoring et fonctionnalité ne se mélangent pas
+## 12. Refactoring et fonctionnalité : deux PR distinctes
 
-Une PR de refactoring ne **corrige pas de bug** et n'**ajoute pas de fonction**.
+Une PR de refactoring **change la structure** du code, et rien d'autre.
 
 | Dans la même PR | Effet sur la revue |
 |-----------------|--------------------|
