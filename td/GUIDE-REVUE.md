@@ -8,6 +8,39 @@ revoir : trouver où, et combien, fait partie de l'exercice.
 Les entrées vont du plus simple au plus structurant. Les premières
 s'attrapent à la lecture ; les dernières demandent de comprendre le design.
 
+## Étapes de l'exercice
+
+Le travail se découpe en cinq étapes, une par niveau de ce guide. Chaque étape :
+
+- donne lieu à **une branche** et **une pull request** ;
+- part de la branche de l'étape précédente (pour la première, de la branche
+  `<préfixe>-td`) ;
+- ne contient que les corrections de son niveau.
+
+| Étape | Niveau | Branche | Pull request vers |
+|-------|--------|---------|-------------------|
+| 1 | Niveau 1 : nommage, syntaxe, portée locale | `<préfixe>-etape-1-nommage` | `<préfixe>-td` |
+| 2 | Niveau 2 : restructuration d'une méthode | `<préfixe>-etape-2-methodes` | branche de l'étape 1 |
+| 3 | Niveau 3 : duplication et branchements | `<préfixe>-etape-3-duplication` | branche de l'étape 2 |
+| 4 | Niveau 4 : design et flux de données | `<préfixe>-etape-4-design` | branche de l'étape 3 |
+| 5 | Niveau 5 : architecture | `<préfixe>-etape-5-architecture` | branche de l'étape 4 |
+
+Pour chaque étape, depuis la branche de l'étape précédente :
+
+```sh
+git switch -c <préfixe>-etape-N-<sujet>
+# corrections, un commit par défaut, pyright et pytest verts
+git push -u origin <préfixe>-etape-N-<sujet>
+```
+
+La pull request de l'étape compare la nouvelle branche à la branche précédente.
+Son diff ne montre que les corrections de cette étape. Titre :
+`<préfixe> — étape N — <sujet>`.
+
+Une correction se fait à l'étape du niveau où le défaut se trouve. Une étape
+fusionnée ne se modifie plus : une correction tardive part dans une nouvelle
+étape.
+
 ## Règles du jeu
 
 - `uv run pyright` doit rester vert après chaque correction.
@@ -16,6 +49,8 @@ s'attrapent à la lecture ; les dernières demandent de comprendre le design.
 - Lancez aussi `uv run ruff check` : il signale une partie des défauts, pas
   tous.
 - Un commit par défaut corrigé, avec un message qui nomme le défaut.
+- Une branche et une pull request par étape, chacune issue de l'étape
+  précédente.
 - Chaque défaut trouvé donne lieu à un commentaire de revue (le *pourquoi*)
   puis à une correction. Une réponse copiée d'un outil d'IA sans
   compréhension est sous-notée.
@@ -178,8 +213,8 @@ def test_delivery_in_two_days() -> None:
     assert order.ship().delivery - expected < timedelta(milliseconds=10)
 ```
 
-**Détecter :** lancez la suite plusieurs fois. La cause n'est pas toujours dans
-le fichier de test.
+**Détecter :** lancez la suite plusieurs fois. La cause se trouve parfois
+hors du fichier de test.
 
 ### Variable locale promue en attribut
 
@@ -397,13 +432,13 @@ class Shop:
 ```
 
 **Détecter :** listez les raisons pour lesquelles la classe pourrait devoir
-changer. S'il y en a plus d'une, découpez. Les classes vides du dossier
-`src/bookai/` attendent peut-être quelque chose.
-
+changer. S'il y en a plus d'une, découpez. 
 ---
 
 ## Livrables
 
 - Un commentaire de revue par défaut trouvé, avec son *pourquoi*.
 - Un commit par défaut corrigé.
-- Une PR qui suit le [modèle](../.github/pull_request_template.md).
+- Une branche et une pull request par étape, chacune issue de l'étape
+  précédente.
+- Chaque pull request suit le [modèle](../.github/pull_request_template.md).
