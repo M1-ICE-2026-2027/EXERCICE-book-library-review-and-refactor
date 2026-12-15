@@ -13,7 +13,8 @@ theme: course
 - créer une branche, ouvrir une pull request, lire un diff ;
 - décrire le cycle de vie d'une PR, de l'ouverture au merge ;
 - comprendre la protection de branches et les revues obligatoires ;
-- rédiger une PR claire (titre, description, taille).
+- rédiger une PR claire (titre, description, taille) ;
+- organiser un refactoring en **branches courtes**, une par modification.
 
 ---
 
@@ -64,7 +65,7 @@ Une branche est un **pointeur vers un commit**.
 
 ```sh
 git branch               # liste les branches
-git checkout -b feature/panier   # crée + bascule (nouveau : git switch -c)
+git switch -c feature/panier        # crée + bascule (ancien : git checkout -b)
 git push -u origin feature/panier   # publie la branche
 ```
 
@@ -72,8 +73,9 @@ Règles de nommage courantes :
 
 - `feature/…` — nouvelle fonctionnalité
 - `fix/…` — correction de bug
+- `refactor/…` — refactoring, sans changement de comportement
 - `docs/…` — documentation
-- `2026-IUT-BUT3-DUPONT-td1` — vos branches de TD
+- `2026-M1-ICE-DUPONT-td` — la branche de revue du TD `bookai`
 
 > Le nom de la branche dit **quoi**, le commit dit **pourquoi**.
 
@@ -123,7 +125,8 @@ compare : feature/panier       (ce que l'on propose)
 
 Le diff affiché = **tout ce que `compare` apporte par rapport à `base`**.
 
-> En TD : base = `main` du dépôt du cours, compare = votre branche préfixée.
+> En TD : base = `main` du dépôt du cours, compare = `2026-M1-ICE-DUPONT-td`
+> (votre branche préfixée, poussée depuis le fork du groupe).
 
 La PR en **brouillon** (*draft*) : pas prête pour la revue,
 on finit d'abord le travail.
@@ -210,7 +213,16 @@ La PR affiche les **checks** : exécutions automatiques sur chaque push.
 - un check **rouge** bloque généralement le merge ;
 - l'auteur voit l'échec immédiatement, corrige, re-pousse.
 
-*(En TD, nous ajouterons ces vérifications plus tard — linter + tests.)*
+En TD sur `bookai`, la CI lance `ruff` (lint), `pytest` et le build.
+Les mêmes commandes tournent en local, depuis `td/` :
+
+```sh
+uv run ruff check
+uv run pyright
+uv run pytest
+```
+
+Lancez-les **avant** de pousser : un check rouge se corrige plus vite chez soi.
 
 ---
 
@@ -343,6 +355,100 @@ Tout le monde travaille **directement sur `main`** (le *trunk*).
 
 ---
 
+## 12. Refactorer : une branche par modification
+
+Un **refactoring** change la structure du code, **sans changer son comportement**.
+
+Sur un projet comme `bookai`, il y a beaucoup à améliorer. Tout corriger dans
+une seule branche donne une PR énorme, impossible à relire.
+
+Le principe : **une branche = un refactoring = une PR**.
+
+- chaque branche part d'un état connu, où les tests passent ;
+- elle fait **une** modification (un renommage, une extraction, une suppression) ;
+- elle arrive à un état où les tests passent encore ;
+- elle est relue, puis fusionnée avant la suivante.
+
+---
+
+## 12. Le cycle d'une branche de refactoring
+
+```
+tests verts ──► branche refactor/… ──► une modification ──► tests verts
+                                                                │
+                                              PR courte ◄───────┘
+```
+
+Avant de commencer :
+
+```sh
+uv run pytest        # noter ce qui passe et ce qui échoue déjà
+uv run pyright       # 0 erreur
+```
+
+Après chaque modification, les mêmes commandes. Le résultat ne doit **pas empirer**.
+
+> Un test qui passait et qui échoue maintenant signale un comportement changé.
+> La modification n'est alors plus un refactoring.
+
+---
+
+## 12. Nommer et ordonner les branches
+
+Le préfixe du groupe reste en tête, le sujet décrit la modification :
+
+```
+2026-M1-ICE-DUPONT-td                  ← branche de revue (PR vers main)
+2026-M1-ICE-DUPONT-refactor-<sujet>    ← un refactoring
+2026-M1-ICE-DUPONT-refactor-<autre>    ← le suivant
+```
+
+- chaque branche de refactoring part de `2026-M1-ICE-DUPONT-td` ;
+- sa PR vise `2026-M1-ICE-DUPONT-td` : le diff ne montre que **ce** refactoring ;
+- après le merge, la branche est supprimée et la suivante repart de `-td` à jour.
+
+```sh
+git switch 2026-M1-ICE-DUPONT-td
+git pull
+git switch -c 2026-M1-ICE-DUPONT-refactor-<sujet>
+```
+
+---
+
+## 12. Refactoring et fonctionnalité ne se mélangent pas
+
+Une PR de refactoring ne **corrige pas de bug** et n'**ajoute pas de fonction**.
+
+| Dans la même PR | Effet sur la revue |
+|-----------------|--------------------|
+| renommage + correction d'un bug | le relecteur ne sait plus quel changement est neutre |
+| extraction d'une classe + nouvelle règle métier | impossible de vérifier « même comportement » |
+| un seul type de modification | le diff se lit vite, les tests suffisent à valider |
+
+Si vous trouvez un bug en chemin : notez-le, **ouvrez une autre branche**.
+
+Messages de commit : un commit par modification, qui dit **quoi** a changé.
+
+---
+
+## 12. Branches de refactoring et conflits
+
+Deux branches qui touchent les mêmes lignes entrent en conflit au second merge.
+
+- fusionner **tôt** : une branche qui vit une heure conflicte rarement ;
+- éviter deux branches ouvertes sur le même fichier en même temps ;
+- après un merge, mettre à jour les branches encore ouvertes :
+
+```sh
+git fetch origin
+git rebase origin/2026-M1-ICE-DUPONT-td
+```
+
+> Les petites branches de ce chapitre appliquent l'idée du Trunk-Based :
+> intégrer souvent, en petits morceaux.
+
+---
+
 ## 13. La taille d'une PR
 
 > Une PR **petite** est revue plus vite, plus soigneusement, et avec moins de conflits.
@@ -399,8 +505,8 @@ Une équipe formalise ses habitudes dans le dépôt :
 - **assignee** : qui porte la PR ;
 - **reviewers** : qui doit relire.
 
-> La revue de code n'est pas qu'un outil :
-> c'est un ensemble de **conventions** que l'équipe se donne.
+> La revue de code repose sur des outils et sur un ensemble de
+> **conventions** que l'équipe se donne.
 
 ---
 
@@ -415,7 +521,8 @@ main ──► branche ──► commits ──► push ──► PR (titre + de
 
 - `main` protégée, toujours déployable ;
 - tout passe par une PR revue ;
-- petite PR, description claire, réponse aux commentaires.
+- petite PR, description claire, réponse aux commentaires ;
+- refactoring : une branche et une PR par modification, tests verts avant et après.
 
 C'est **exactement** ce que vous ferez en TD.
 
@@ -433,6 +540,10 @@ C'est **exactement** ce que vous ferez en TD.
 8. Dans le diff d'une PR, que regardez-vous en premier ? Pourquoi ?
 9. Git Flow ou Trunk-Based : quel modèle pour une équipe de 3 étudiants sur un projet de cours ? Justifiez.
 10. Citez un avantage et un inconvénient de Git Flow, puis de Trunk-Based.
+11. Qu'est-ce qu'un refactoring ? Quelle vérification le distingue d'une modification de fonctionnalité ?
+12. Pourquoi une branche de refactoring ne doit-elle contenir qu'une seule modification ?
+13. Sur `bookai`, de quelle branche part une branche de refactoring, et vers quelle branche sa PR pointe-t-elle ?
+14. Vous découvrez un bug en plein refactoring. Que faites-vous ?
 
 ---
 
@@ -440,4 +551,4 @@ C'est **exactement** ce que vous ferez en TD.
 
 - **Module 3** — que chercher dans une revue : la checklist, dans l'ordre de priorité
 - **Module 4** — communiquer une revue : ton, feedback constructif, anti-patterns
-- **TD** — mise en pratique immédiate du workflow (branche préfixée + PR vers `main`)
+- **TD** — mise en pratique immédiate du workflow (branche préfixée + PR vers `main`, puis branches de refactoring)
