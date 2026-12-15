@@ -1,0 +1,27 @@
+# Bytecode et cache Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Packaging et build
+build/
+dist/
+*.egg-info/
+
+# Éditeurs et système
+.idea/
+.vscode/
+.DS_Store
+
+# Outils locaux
+.code-review-graph/
+
+# Corrigé enseignant : jamais publié aux étudiants
+prof/
