@@ -362,7 +362,7 @@ Un **refactoring** change la structure du code, **sans changer son comportement*
 Sur un projet comme `bookai`, il y a beaucoup à améliorer. Tout corriger dans
 une seule branche donne une PR énorme, impossible à relire.
 
-Le principe : **une branche = un refactoring = une PR**.
+Le principe : **une étape = une branche = une PR**.
 
 - chaque branche part d'un état connu, où les tests passent ;
 - elle fait **une** modification (un renommage, une extraction, une suppression) ;
@@ -374,7 +374,7 @@ Le principe : **une branche = un refactoring = une PR**.
 ## 12. Le cycle d'une branche de refactoring
 
 ```
-tests verts ──► branche refactor/… ──► une modification ──► tests verts
+tests verts ──► branche d'étape ──► une modification ──► tests verts
                                                                 │
                                               PR courte ◄───────┘
 ```
@@ -393,24 +393,33 @@ Après chaque modification, les mêmes commandes. Le résultat reste au niveau d
 
 ---
 
-## 12. Nommer et ordonner les branches
+## 12. Nommer et enchaîner les branches
 
-Le préfixe du groupe reste en tête, le sujet décrit la modification :
+Chaque branche représente **une étape**. Une étape part de la branche de l'étape
+précédente, jamais de `main` :
 
 ```
-2026-M1-ICE-DUPONT-td                  ← branche de revue (PR vers main)
-2026-M1-ICE-DUPONT-refactor-<sujet>    ← un refactoring
-2026-M1-ICE-DUPONT-refactor-<autre>    ← le suivant
+main ──► 2026-M1-ICE-DUPONT-td          (la branche du groupe)
+              │
+              └──► 2026-M1-ICE-DUPONT-etape-1-<sujet>
+                        │
+                        └──► 2026-M1-ICE-DUPONT-etape-2-<sujet>
+                                  │
+                                  └──► …
 ```
 
-- chaque branche de refactoring part de `2026-M1-ICE-DUPONT-td` ;
-- sa PR vise `2026-M1-ICE-DUPONT-td` : le diff ne montre que **ce** refactoring ;
-- après le merge, la branche est supprimée et la suivante repart de `-td` à jour.
+- la première étape part de `-td` ;
+- chaque étape part de l'étape précédente, qui contient déjà tout ce qui précède ;
+- la PR d'une étape vise la branche dont elle est issue : le diff ne montre que **cette** étape ;
+- une fois la PR fusionnée dans la branche précédente, la suivante repart de cette branche à jour.
+
+À la fin, `-td` contient toutes les étapes. C'est elle que vous proposez à `main`.
 
 ```sh
 git switch 2026-M1-ICE-DUPONT-td
-git pull
-git switch -c 2026-M1-ICE-DUPONT-refactor-<sujet>
+git switch -c 2026-M1-ICE-DUPONT-etape-1-<sujet>
+# … une modification, des tests verts, puis PR vers -td …
+git switch -c 2026-M1-ICE-DUPONT-etape-2-<sujet> 2026-M1-ICE-DUPONT-etape-1-<sujet>
 ```
 
 ---
@@ -431,21 +440,22 @@ Messages de commit : un commit par modification, qui dit **quoi** a changé.
 
 ---
 
-## 12. Branches de refactoring et conflits
+## 12. Étapes chaînées et conflits
 
-Deux branches qui touchent les mêmes lignes entrent en conflit au second merge.
-
-- fusionner **tôt** : une branche qui vit une heure conflicte rarement ;
-- éviter deux branches ouvertes sur le même fichier en même temps ;
-- après un merge, mettre à jour les branches encore ouvertes :
+Une étape qui change après coup entraîne les suivantes. Si `etape-1` reçoit une
+correction, `etape-2` doit être rebasée sur la nouvelle version :
 
 ```sh
-git fetch origin
-git rebase origin/2026-M1-ICE-DUPONT-td
+git switch 2026-M1-ICE-DUPONT-etape-2-<sujet>
+git rebase 2026-M1-ICE-DUPONT-etape-1-<sujet>
 ```
 
-> Les petites branches de ce chapitre appliquent l'idée du Trunk-Based :
-> intégrer souvent, en petits morceaux.
+- fusionner **tôt** : une étape ouverte longtemps retarde toutes les suivantes ;
+- un conflit se règle dans l'étape où il apparaît, pas dans la suivante ;
+- une étape fusionnée ne se modifie plus : la correction part dans une nouvelle étape.
+
+> Chaque étape petite et fusionnée tôt : c'est l'idée du Trunk-Based,
+> appliquée à l'intérieur de votre groupe.
 
 ---
 
@@ -522,7 +532,7 @@ main ──► branche ──► commits ──► push ──► PR (titre + de
 - `main` protégée, toujours déployable ;
 - tout passe par une PR revue ;
 - petite PR, description claire, réponse aux commentaires ;
-- refactoring : une branche et une PR par modification, tests verts avant et après.
+- refactoring : une branche par étape, émise de la précédente, tests verts avant et après.
 
 C'est **exactement** ce que vous ferez en TD.
 
@@ -541,8 +551,8 @@ C'est **exactement** ce que vous ferez en TD.
 9. Git Flow ou Trunk-Based : quel modèle pour une équipe de 3 étudiants sur un projet de cours ? Justifiez.
 10. Citez un avantage et un inconvénient de Git Flow, puis de Trunk-Based.
 11. Qu'est-ce qu'un refactoring ? Quelle vérification le distingue d'une modification de fonctionnalité ?
-12. Pourquoi une branche de refactoring ne doit-elle contenir qu'une seule modification ?
-13. Sur `bookai`, de quelle branche part une branche de refactoring, et vers quelle branche sa PR pointe-t-elle ?
+12. Pourquoi une étape ne doit-elle contenir qu'une seule modification ?
+13. Une étape 3 part de quelle branche, et vers quelle branche sa PR pointe-t-elle ?
 14. Vous découvrez un bug en plein refactoring. Que faites-vous ?
 
 ---
