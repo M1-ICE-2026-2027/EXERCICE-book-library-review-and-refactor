@@ -10,36 +10,81 @@ s'attrapent à la lecture ; les dernières demandent de comprendre le design.
 
 ## Étapes de l'exercice
 
-Le travail se découpe en cinq étapes, une par niveau de ce guide. Chaque étape :
+Le travail compte **25 étapes**, une par défaut de ce guide, dans l'ordre où
+il apparaît. Les niveaux regroupent les défauts par nature ; ils ne sont pas
+des étapes. Chaque étape :
 
 - donne lieu à **une branche** et **une pull request** ;
-- part de la branche de l'étape précédente (pour la première, de la branche
-  `<préfixe>-td`) ;
-- ne contient que les corrections de son niveau.
+- part de la branche de l'étape précédente (la première, de `<préfixe>-td`) ;
+- ne traite qu'un défaut.
 
-| Étape | Niveau | Branche | Pull request vers |
+Le numéro est sur deux chiffres, pour que l'ordre se lise dans les noms de
+branches.
+
+### Niveau 1 : nommage, syntaxe, portée locale
+
+| Étape | Défaut | Branche | Pull request vers |
 |-------|--------|---------|-------------------|
-| 1 | Niveau 1 : nommage, syntaxe, portée locale | `<préfixe>-etape-1-nommage` | `<préfixe>-td` |
-| 2 | Niveau 2 : restructuration d'une méthode | `<préfixe>-etape-2-methodes` | branche de l'étape 1 |
-| 3 | Niveau 3 : duplication et branchements | `<préfixe>-etape-3-duplication` | branche de l'étape 2 |
-| 4 | Niveau 4 : design et flux de données | `<préfixe>-etape-4-design` | branche de l'étape 3 |
-| 5 | Niveau 5 : architecture | `<préfixe>-etape-5-architecture` | branche de l'étape 4 |
+| 01 | Abréviations cryptiques | `<préfixe>-etape-01-abreviations` | `<préfixe>-td` |
+| 02 | Variable inutilisée | `<préfixe>-etape-02-variable-inutilisee` | étape 01 |
+| 03 | Commentaire qui décrit le passé | `<préfixe>-etape-03-commentaire-passe` | étape 02 |
+| 04 | Nombres magiques | `<préfixe>-etape-04-nombres-magiques` | étape 03 |
+| 05 | Paramètre inutilisé | `<préfixe>-etape-05-parametre-inutilise` | étape 04 |
+| 06 | Valeur optionnelle forcée | `<préfixe>-etape-06-valeur-optionnelle-forcee` | étape 05 |
+| 07 | Type élargi puis `cast` | `<préfixe>-etape-07-type-elargi-cast` | étape 06 |
+
+### Niveau 2 : restructuration d'une méthode
+
+| Étape | Défaut | Branche | Pull request vers |
+|-------|--------|---------|-------------------|
+| 08 | Pyramide de `if/else` | `<préfixe>-etape-08-pyramide-if-else` | étape 07 |
+| 09 | Code en flèche avec gardes redondantes | `<préfixe>-etape-09-gardes-redondantes` | étape 08 |
+| 10 | Getters et setters qui n'encapsulent rien | `<préfixe>-etape-10-getters-setters` | étape 09 |
+| 11 | Test instable | `<préfixe>-etape-11-test-instable` | étape 10 |
+| 12 | Variable locale promue en attribut | `<préfixe>-etape-12-variable-promue` | étape 11 |
+| 13 | `Exception` générique pour des règles métier | `<préfixe>-etape-13-exception-generique` | étape 12 |
+
+### Niveau 3 : duplication et branchements
+
+| Étape | Défaut | Branche | Pull request vers |
+|-------|--------|---------|-------------------|
+| 14 | Code dupliqué | `<préfixe>-etape-14-code-duplique` | étape 13 |
+| 15 | Tâche asynchrone lancée et oubliée | `<préfixe>-etape-15-tache-oubliee` | étape 14 |
+| 16 | Méthode qui cumule les défauts | `<préfixe>-etape-16-methode-cumul` | étape 15 |
+| 17 | Replis incohérents | `<préfixe>-etape-17-replis-incoherents` | étape 16 |
+| 18 | Formule d'un collaborateur réécrite | `<préfixe>-etape-18-formule-reecrite` | étape 17 |
+
+### Niveau 4 : design et flux de données
+
+| Étape | Défaut | Branche | Pull request vers |
+|-------|--------|---------|-------------------|
+| 19 | « Tell, don't ask » | `<préfixe>-etape-19-tell-dont-ask` | étape 18 |
+| 20 | `dict` en mémoire à la place d'une source de données | `<préfixe>-etape-20-dict-memoire` | étape 19 |
+| 21 | Obsession des primitives | `<préfixe>-etape-21-primitives` | étape 20 |
+
+### Niveau 5 : architecture
+
+| Étape | Défaut | Branche | Pull request vers |
+|-------|--------|---------|-------------------|
+| 22 | Mémoire et base qui divergent | `<préfixe>-etape-22-memoire-base` | étape 21 |
+| 23 | Liste qui grandit indéfiniment | `<préfixe>-etape-23-liste-croissante` | étape 22 |
+| 24 | Classe qui s'occupe du travail d'une autre | `<préfixe>-etape-24-classe-intruse` | étape 23 |
+| 25 | Classe fourre-tout | `<préfixe>-etape-25-classe-fourre-tout` | étape 24 |
 
 Pour chaque étape, depuis la branche de l'étape précédente :
 
 ```sh
-git switch -c <préfixe>-etape-N-<sujet>
-# corrections, un commit par défaut, pyright et pytest verts
-git push -u origin <préfixe>-etape-N-<sujet>
+git switch -c <préfixe>-etape-NN-<sujet>
+# correction du défaut, commit qui le nomme, pyright et pytest verts
+git push -u origin <préfixe>-etape-NN-<sujet>
 ```
 
 La pull request de l'étape compare la nouvelle branche à la branche précédente.
-Son diff ne montre que les corrections de cette étape. Titre :
-`<préfixe> — étape N — <sujet>`.
+Son diff ne montre que la correction de ce défaut. Titre :
+`<préfixe> — étape NN — <défaut>`.
 
-Une correction se fait à l'étape du niveau où le défaut se trouve. Une étape
-fusionnée ne se modifie plus : une correction tardive part dans une nouvelle
-étape.
+Une étape fusionnée ne se modifie plus. Un défaut découvert plus tard se corrige
+dans son étape, qui part de la branche courante.
 
 ## Règles du jeu
 
@@ -439,6 +484,6 @@ changer. S'il y en a plus d'une, découpez.
 
 - Un commentaire de revue par défaut trouvé, avec son *pourquoi*.
 - Un commit par défaut corrigé.
-- Une branche et une pull request par étape, chacune issue de l'étape
+- Une branche et une pull request par étape (25), chacune issue de l'étape
   précédente.
 - Chaque pull request suit le [modèle](../.github/pull_request_template.md).
