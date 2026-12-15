@@ -45,11 +45,21 @@ jobs:
           cache-dependency-glob: td/uv.lock
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
-      - run: uv run pytest
-        continue-on-error: true
+      - run: uv run pytest --ignore=tests/test_naming.py
+
+  naming:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: td/uv.lock
+      - run: uv sync --locked
+      - run: uv run pytest tests/test_naming.py
 
   build:
-    needs: [lint, test]
+    needs: [lint]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
