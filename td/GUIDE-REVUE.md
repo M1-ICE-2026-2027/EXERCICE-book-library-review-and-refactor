@@ -213,8 +213,8 @@ def test_delivery_in_two_days() -> None:
     assert order.ship().delivery - expected < timedelta(milliseconds=10)
 ```
 
-**Détecter :** lancez la suite plusieurs fois. La cause n'est pas toujours dans
-le fichier de test.
+**Détecter :** lancez la suite plusieurs fois. La cause se trouve parfois
+hors du fichier de test.
 
 ### Variable locale promue en attribut
 
