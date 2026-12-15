@@ -1,65 +1,64 @@
 # Travaux dirigés : revue de code
 
-Le TD se déroule **entièrement sur GitHub**, avec le workflow industriel :
-*branche → pull request → revue → corrections*. Chaque **groupe** rend sa
-revue sous forme de **pull request** sur le dépôt du cours.
+Vous revoyez `bookai`, une petite bibliothèque de prêt de livres, dans
+`td/src/bookai/`. Le code contient **25 défauts**. Vous les corrigez **un par un**,
+chacun dans sa **branche** et sa **pull request**.
 
-Le code à revoir est un petit projet Python, `bookai` (une bibliothèque de
-prêt de livres), dans `src/bookai/`. Le guide [`GUIDE-REVUE.md`](GUIDE-REVUE.md)
-décrit les familles de défauts à reconnaître.
+Le guide [`GUIDE-REVUE.md`](GUIDE-REVUE.md) décrit les défauts. Lisez-le avant de
+commencer.
 
-## 1. Organisation : le travail se fait par groupes
+## En bref
 
-- Les étudiants se regroupent (taille fixée par l'enseignant, ex. 2-3).
-- Chaque groupe désigne un **porteur** : c'est lui qui **forke** le dépôt.
-- **Un fork et une PR par groupe.** Les membres rejoignent le fork du porteur
-  comme collaborateurs.
+- **25 étapes**, une par défaut, dans l'ordre du guide.
+- **15 étapes sont nécessaires pour réussir** : elles sont marquées ★ dans le
+  tableau. Les 10 autres sont facultatives, mais elles améliorent votre note.
+- **Une étape = une branche = une pull request.**
+- Chaque branche part de la **dernière étape réalisée** avant elle.
+- Le rendu, ce sont vos pull requests, listées dans `ETUDIANTS.md`.
 
-## 2. Consignes de nommage : le préfixe
+---
 
-Tout le rendu du groupe porte le préfixe **`<année>-<établissement>-<groupe>`**,
-où `groupe` est le **nom de famille du porteur** (sans accent, en majuscules).
+## 1. Groupe et préfixe
+
+- Les étudiants se regroupent (taille fixée par l'enseignant, ex. 2 à 3).
+- Un **porteur** par groupe. C'est lui qui **forke** le dépôt.
+- Les autres membres sont **collaborateurs** du fork.
+
+Le **préfixe** du groupe est `<année>-<établissement>-<groupe>`, où `<groupe>`
+est le **nom de famille du porteur**, sans accent, en majuscules.
 
 | Élément | Format | Exemple |
 |---------|--------|---------|
 | Préfixe | `2026-M1-ICE-DUPONT` | |
-| Branche | `<préfixe>-td` | `2026-M1-ICE-DUPONT-td` |
-| Titre de PR | `<préfixe> — TD — revue de bookai` | `2026-M1-ICE-DUPONT — TD — revue de bookai` |
+| Branche de départ | `<préfixe>-td` | `2026-M1-ICE-DUPONT-td` |
+| Branche d'étape | `<préfixe>-etape-NN-<sujet>` | `2026-M1-ICE-DUPONT-etape-01-abreviations` |
+| Titre de PR | `<préfixe> — étape NN — <défaut>` | `2026-M1-ICE-DUPONT — étape 01 — Abréviations cryptiques` |
 
-## 3. La fiche `ETUDIANTS.md` (obligatoire, notée)
+Le numéro d'étape a deux chiffres (`01`, `02`… `25`).
 
-Le fichier **`ETUDIANTS.md`** est fourni à la racine du dépôt. Il doit être
-**rempli et présent dans la PR** :
+## 2. Préparation (une seule fois)
 
-- membres du groupe (nom d'état civil et pseudo GitHub) ;
-- rôle de chacun (porteur ou membre) ;
-- lien de la PR.
+### a. Forker le dépôt
 
-La section **Note** est réservée à l'enseignant. Un `ETUDIANTS.md` absent ou
-incomplet rend le rendu incomplet.
+Sur github.com, ouvrir le dépôt du cours, puis **Fork**.
 
-## 4. Déroulé, étape par étape
+### b. Ajouter les membres
 
-### Étape 1 : le porteur forke le dépôt
-
-Sur github.com, ouvrir le dépôt du cours puis cliquer sur **Fork**.
-
-### Étape 2 : le porteur ajoute les membres
-
-Fork → **Settings** → **Collaborators** : ajouter le pseudo GitHub de chaque
+Dans le fork : **Settings → Collaborators**, ajouter le pseudo GitHub de chaque
 membre. Chaque membre accepte l'invitation reçue par e-mail.
 
-### Étape 3 : cloner et créer la branche
+### c. Cloner et créer la branche de départ
 
 ```sh
 git clone https://github.com/<porteur>/<nom-du-depot>.git
 cd <nom-du-depot>
-git checkout -b 2026-M1-ICE-DUPONT-td
+git switch -c 2026-M1-ICE-DUPONT-td
+git push -u origin 2026-M1-ICE-DUPONT-td
 ```
 
-(remplacer `2026-M1-ICE-DUPONT` par le préfixe du groupe)
+Remplacer `2026-M1-ICE-DUPONT` par le préfixe de votre groupe.
 
-### Étape 4 : installer l'environnement
+### d. Installer l'environnement
 
 Voir [`../INSTALLATION.md`](../INSTALLATION.md), puis :
 
@@ -70,36 +69,91 @@ uv run pytest
 ```
 
 Certains tests échouent au départ. Les **tests de nommage**
-(`tests/test_naming.py`) servent de point de départ : ils disent quels noms le
-code devrait avoir. Ils ne comptent pas dans la note.
+(`tests/test_naming.py`) disent quels noms le code devrait avoir. Ils ne comptent
+pas dans la note.
 
-### Étape 5 : remplir `ETUDIANTS.md`
+### e. Remplir `ETUDIANTS.md`
 
 Renseigner le préfixe, le porteur et les membres. Ne pas toucher à la section
-Note.
+**Note**.
 
 ```sh
 git add ETUDIANTS.md
 git commit -m "ETUDIANTS : identification du groupe"
+git push
 ```
 
-### Étape 6 : ouvrir la pull request
+## 3. Les 25 étapes
 
-github.com → le fork du groupe → **Pull requests** → **New pull request** :
+Les étapes **★** sont nécessaires pour réussir.
 
-- **base :** la branche `main` du dépôt du cours ;
-- **compare :** `2026-M1-ICE-DUPONT-td` (depuis le fork) ;
-- **titre :** `2026-M1-ICE-DUPONT — TD — revue de bookai` ;
-- **corps :** compléter le modèle fourni automatiquement.
+### Niveau 1 : nommage, syntaxe, portée locale
 
-### Étape 7 : annoter le code (la revue)
+| | Étape | Défaut | Branche |
+|-|-------|--------|---------|
+| ★ | 01 | Abréviations cryptiques | `etape-01-abreviations` |
+| | 02 | Variable inutilisée | `etape-02-variable-inutilisee` |
+| | 03 | Commentaire qui décrit le passé | `etape-03-commentaire-passe` |
+| ★ | 04 | Nombres magiques | `etape-04-nombres-magiques` |
+| | 05 | Paramètre inutilisé | `etape-05-parametre-inutilise` |
+| ★ | 06 | Valeur optionnelle forcée | `etape-06-valeur-optionnelle-forcee` |
+| | 07 | Type élargi puis `cast` | `etape-07-type-elargi-cast` |
 
-Dans l'onglet **Files changed** de la PR, cliquer sur une ligne pour la
-commenter. **Un commentaire = un problème**, avec le *pourquoi*.
+### Niveau 2 : restructuration d'une méthode
 
-### Étape 8 : corriger, vérifier, pousser
+| | Étape | Défaut | Branche |
+|-|-------|--------|---------|
+| ★ | 08 | Pyramide de `if/else` | `etape-08-pyramide-if-else` |
+| | 09 | Code en flèche avec gardes redondantes | `etape-09-gardes-redondantes` |
+| ★ | 10 | Getters et setters qui n'encapsulent rien | `etape-10-getters-setters` |
+| ★ | 11 | Test instable | `etape-11-test-instable` |
+| | 12 | Variable locale promue en attribut | `etape-12-variable-promue` |
+| ★ | 13 | `Exception` générique pour des règles métier | `etape-13-exception-generique` |
 
-Après chaque correction, depuis `td/` :
+### Niveau 3 : duplication et branchements
+
+| | Étape | Défaut | Branche |
+|-|-------|--------|---------|
+| ★ | 14 | Code dupliqué | `etape-14-code-duplique` |
+| | 15 | Tâche asynchrone lancée et oubliée | `etape-15-tache-oubliee` |
+| ★ | 16 | Méthode qui cumule les défauts | `etape-16-methode-cumul` |
+| ★ | 17 | Replis incohérents | `etape-17-replis-incoherents` |
+| | 18 | Formule d'un collaborateur réécrite | `etape-18-formule-reecrite` |
+
+### Niveau 4 : design et flux de données
+
+| | Étape | Défaut | Branche |
+|-|-------|--------|---------|
+| ★ | 19 | « Tell, don't ask » | `etape-19-tell-dont-ask` |
+| | 20 | `dict` en mémoire à la place d'une source de données | `etape-20-dict-memoire` |
+| ★ | 21 | Obsession des primitives | `etape-21-primitives` |
+
+### Niveau 5 : architecture
+
+| | Étape | Défaut | Branche |
+|-|-------|--------|---------|
+| ★ | 22 | Mémoire et base qui divergent | `etape-22-memoire-base` |
+| | 23 | Liste qui grandit indéfiniment | `etape-23-liste-croissante` |
+| ★ | 24 | Classe qui s'occupe du travail d'une autre | `etape-24-classe-intruse` |
+| ★ | 25 | Classe fourre-tout | `etape-25-classe-fourre-tout` |
+
+## 4. Faire une étape
+
+Le principe : chaque étape part de la **dernière étape réalisée** avant elle.
+Pour l'étape 01, c'est `<préfixe>-td`. Si l'étape 02 est facultative et que vous ne
+la faites pas, l'étape 03 part de l'étape 01.
+
+### a. Créer la branche
+
+```sh
+git switch <branche-de-l-etape-precedente>
+git switch -c 2026-M1-ICE-DUPONT-etape-NN-<sujet>
+```
+
+### b. Corriger le défaut
+
+- Corrigez **un** défaut, et seulement celui-là.
+- Après chaque correction, depuis `td/` :
 
 ```sh
 uv run pyright                # doit rester à 0 erreur
@@ -108,53 +162,62 @@ uv run ruff check             # signale une partie des défauts
 uv run ruff format            # formate le code
 ```
 
-Vérifier que la couverture de code ne diminue pas :
+- Vérifiez que la couverture ne diminue pas :
 
 ```sh
 uv run pytest --cov=bookai --cov-report=term-missing
 ```
 
-Puis commiter, avec un message qui nomme le défaut corrigé :
+### c. Commiter et pousser
+
+Un commit nomme le défaut corrigé :
 
 ```sh
 git add .
 git commit -m "<Nom du défaut> : ce qui a été corrigé"
-git push origin 2026-M1-ICE-DUPONT-td
+git push -u origin 2026-M1-ICE-DUPONT-etape-NN-<sujet>
 ```
 
-La PR se met à jour à chaque push.
+### d. Ouvrir la pull request
 
-### Étape 9 : rendre
+Sur le fork, **Pull requests → New pull request** :
 
-- Laisser la PR **ouverte** : c'est le rendu.
-- Coller le **lien de la PR** dans la section « Rendu » de `ETUDIANTS.md`,
-  commiter et pousser.
-- Déposer le lien à l'endroit indiqué par l'enseignant.
+- **base :** la branche de l'étape précédente (ou `<préfixe>-td` pour l'étape 01) ;
+- **compare :** la nouvelle branche d'étape ;
+- **titre :** `<préfixe> — étape NN — <défaut>` ;
+- **corps :** compléter le modèle fourni automatiquement.
 
-## 5. Règles du jeu
+Le diff de la PR ne montre que la correction de cette étape.
+
+### e. Passer à l'étape suivante
+
+Partez de la branche que vous venez de pousser pour l'étape suivante, sauf si
+vous sautez une étape facultative. Une étape fusionnée ne se modifie plus : une
+correction tardive part dans une nouvelle étape.
+
+## 5. Annoter le code
+
+Dans l'onglet **Files changed** de la PR, cliquez sur une ligne pour la
+commenter. **Un commentaire = un problème**, avec le *pourquoi*. Appliquez la
+[checklist de revue](../templates/checklist-revue.md).
+
+## 6. Règles du jeu
 
 - `uv run pyright` reste vert après chaque correction.
 - `uv run pytest` ne doit pas empirer.
 - N'ajoutez pas de dépendance au projet.
-- Un commit par défaut corrigé.
-- Appliquez la [checklist de revue](../templates/checklist-revue.md).
+- Un défaut par étape, un commit par défaut corrigé.
 - Attitudes du Module 1 : parler du code, pas de la personne ; expliquer le
-  *pourquoi* ; suggérer, ne pas imposer.
+  *pourquoi* ; suggérer plutôt qu'imposer.
 
-## 6. Suivi des rendus (côté enseignant)
+## 7. Rendre
 
-```sh
-scripts/check-submissions.sh            # PR ouvertes = groupes ayant rendu
-```
+- Laissez les **pull requests ouvertes** : elles forment le rendu.
+- Dans `ETUDIANTS.md`, section **Rendu**, listez le lien de chaque PR
+  d'étape faite. Commitez et poussez.
+- Déposez le lien de `ETUDIANTS.md` à l'endroit indiqué par l'enseignant.
 
-**Saisie des notes :** dans la PR du groupe, ouvrir `ETUDIANTS.md` (onglet
-*Files changed*), cliquer sur l'icône crayon pour éditer le fichier sur la
-branche de la PR, remplir la section **Note** (note /20 et remarques par
-étudiant) et valider. Le commit de note fait partie de la PR : l'étudiant voit
-sa note en se connectant. La note peut aussi être déposée en commentaire de
-revue de la PR.
-
-## 7. Grille de notation
+## 8. Grille de notation
 
 | Critère | Points |
 |---------|--------|
@@ -162,9 +225,18 @@ revue de la PR.
 | Commentaires justifiés (le *pourquoi* est expliqué) | /3 |
 | Corrections proposées (réelles, pas cosmétiques) | /4 |
 | Ton constructif (sur le code, suggestions) | /2 |
-| Complétude (checklist couverte, cas limites vus) | /3 |
+| Complétude (étapes ★ faites, cas limites vus) | /3 |
 | Corps de PR clair (contexte, choix, difficultés) | /2 |
-| `ETUDIANTS.md` complet (membres, lien) | /2 |
+| `ETUDIANTS.md` complet (membres, liens) | /2 |
 
 Les tests de nommage ne comptent pas dans la note. La note de chaque membre est
-reportée dans `ETUDIANTS.md` (section Note).
+reportée dans `ETUDIANTS.md`, section **Note**.
+
+## 9. Suivi (côté enseignant)
+
+```sh
+scripts/check-submissions.sh            # groupes ayant ouvert une PR
+```
+
+**Saisie des notes :** dans `ETUDIANTS.md` de la PR de la dernière étape faite
+par le groupe, section **Note**, sur la branche de cette PR.
